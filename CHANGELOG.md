@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.1 (2026-12-04)
 
 - A nested preload path (`With("games", "games.players")`) goes on from
   the collections an earlier path loaded: the next level was skipped and
