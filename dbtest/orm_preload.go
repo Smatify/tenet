@@ -80,6 +80,22 @@ func testORMPreload(t *testing.T, db *dbal.DB) {
 	if queries != 3 {
 		t.Fatal("using preloaded collections must not query")
 	}
+	// A nested path goes on from collections an earlier path loaded.
+	queries = 0
+	must(t, em2.Preload(ctx, roots, "Tags.Authors"))
+	if queries != 2 {
+		t.Fatalf("nested preload issued %d queries, want 2 (join pairs, authors)", queries)
+	}
+	for _, r := range roots {
+		for _, tag := range r.(*colAuthor).Tags.All() {
+			if !tag.Authors.IsInitialized() || len(tag.Authors.All()) != 1 {
+				t.Fatalf("tag %s: authors not preloaded", tag.Label)
+			}
+		}
+	}
+	if queries != 2 {
+		t.Fatal("using nested preloaded collections must not query")
+	}
 	if err := em2.Preload(ctx, roots, "Nope"); err == nil {
 		t.Fatal("unknown path")
 	}

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A nested preload path (`With("games", "games.players")`) goes on from
+  the collections an earlier path loaded: the next level was skipped and
+  each of them loaded lazily, one query per entity (40,000 queries for
+  the players of the maps of a year of matches).
+
 ## v0.2.0 (2026-11-19)
 
 - `unique:` on the entity header declares unique indexes over several fields

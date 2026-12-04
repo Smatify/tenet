@@ -110,9 +110,10 @@ func (em *EntityManager) preloadMany(ctx context.Context, a *mapping.Association
 	spec := toManySpec(a)
 	// Owners whose association still needs loading, keyed by referenced value.
 	byKey := map[any][]any{}
-	var keys []any
+	var keys, all []any
 	for _, o := range owners {
 		if c, ok := em.assocCollection(a, o); ok && c.IsInitialized() && c.state() != nil {
+			all = append(all, c.Entities()...) // the next level of the path goes on from them
 			continue
 		}
 		v := a.Source.Accessor().Get(o, spec.ownerRef.Pos)
@@ -123,7 +124,6 @@ func (em *EntityManager) preloadMany(ctx context.Context, a *mapping.Association
 		byKey[k] = append(byKey[k], o)
 	}
 	children := map[any][]any{} // owner key -> targets in query order
-	var all []any
 	for len(keys) > 0 {
 		n := min(len(keys), preloadChunk)
 		chunk := keys[:n]
