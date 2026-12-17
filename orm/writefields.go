@@ -49,7 +49,7 @@ func (em *EntityManager) WriteFields(ctx context.Context, ptr any, names ...stri
 	if e.snapshot != nil {
 		for _, f := range fields {
 			if v, err := em.fieldDBValue(e, f); err == nil {
-				e.snapshot[f.Pos] = v
+				e.snapshot[f.Pos] = cloneValue(v)
 			}
 		}
 	}

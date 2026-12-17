@@ -74,14 +74,23 @@ func (em *EntityManager) takeSnapshot(e *entry) error {
 	return nil
 }
 
+// cloneValue copies byte slices and the value a pointer points to, so a
+// snapshot does not change with the entity.
 func cloneValue(v any) any {
 	if b, ok := v.([]byte); ok {
 		return bytes.Clone(b)
 	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer && !rv.IsNil() {
+		c := reflect.New(rv.Type().Elem())
+		c.Elem().Set(rv.Elem())
+		return c.Interface()
+	}
 	return v
 }
 
+// equalDB compares database values; pointers by the values they point to.
 func equalDB(a, b any) bool {
+	a, b = derefDB(a), derefDB(b)
 	if a == nil || b == nil {
 		return a == nil && b == nil
 	}
@@ -101,6 +110,21 @@ func equalDB(a, b any) bool {
 		return a == b
 	}
 	return reflect.DeepEqual(a, b)
+}
+
+// derefDB returns the value v points to, nil for a nil pointer.
+func derefDB(v any) any {
+	rv := reflect.ValueOf(v)
+	for rv.Kind() == reflect.Pointer {
+		if rv.IsNil() {
+			return nil
+		}
+		rv = rv.Elem()
+	}
+	if !rv.IsValid() {
+		return nil
+	}
+	return rv.Interface()
 }
 
 // changes returns the fields whose database value differs from the snapshot.

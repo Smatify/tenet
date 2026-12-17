@@ -232,6 +232,13 @@ func TestHelpers(t *testing.T) {
 		!equalDB(time.Unix(1, 0), time.Unix(1, 0).UTC()) || equalDB(1, int64(1)) || !equalDB([]int{1}, []int{1}) || !equalDB("a", "a") {
 		t.Fatal("equalDB")
 	}
+	a, a2, b := "a", "a", "b"
+	if !equalDB(&a, &a2) || equalDB(&a, &b) || equalDB(&a, (*string)(nil)) || !equalDB((*string)(nil), nil) {
+		t.Fatal("equalDB of pointers")
+	}
+	if c := cloneValue(&a).(*string); c == &a || *c != "a" {
+		t.Fatal("cloneValue of a pointer")
+	}
 	if convertTo(nil, typeOf[int]()) != nil || convertTo(5, typeOf[int64]()) != int64(5) || convertTo("x", typeOf[int]()) != "x" {
 		t.Fatal("convertTo")
 	}

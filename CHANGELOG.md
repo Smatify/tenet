@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A pointer field (`*string`, `*int64`, …) counts as changed by the value
+  it points to: a new pointer to the stored value wrote the row again and
+  moved its version, and a value written through the loaded pointer
+  (`*note.Title = "x"`) was never written.
+
 ## v0.2.1 (2026-12-04)
 
 - A nested preload path (`With("games", "games.players")`) goes on from

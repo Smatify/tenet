@@ -44,7 +44,10 @@
 1. `prePersist` for every new entity (also those reached through
    `cascade:persist`).
 2. Change sets are computed: `preUpdate` for changed entities (changes made
-   there are written too), `preRemove` for removed ones.
+   there are written too), `preRemove` for removed ones. A field changed
+   when its value differs from the one loaded or last flushed; a pointer
+   field compares the value it points to, so a new pointer to the same
+   value is no change and a value written through the loaded pointer is.
 3. `onFlush` once, if there is anything to write.
 4. The writes in one transaction, in dependency order: inserts, updates,
    join tables, deletes. `postPersist`, `postUpdate` and `postRemove` run
