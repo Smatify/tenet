@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.2 (2026-12-17)
 
 - A pointer field (`*string`, `*int64`, …) counts as changed by the value
   it points to: a new pointer to the stored value wrote the row again and
